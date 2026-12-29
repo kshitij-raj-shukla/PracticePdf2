@@ -1,0 +1,610 @@
+Question1:
+/*Write a Java program that defines a method which accepts a Stack of strings (inStrStack) and a Queue of strings (inStrQueue) as input. 
+The method should generate and return a new Queue of strings (outStrQueue) containing vehicle registration IDs based on the logic below.
+Logic:
+1. Process each element from the inStrStack (from Top to Bottom) and inStrQueue (from Front to Rear) in pairs.
+2. For each pair:
+• Consider the element from inStrStack as data1.
+• Consider the element from inStrQueue as data2.
+• The first character of data2 is the series (e.g., 'M' or 'C').
+3. A full vehicle registration ID is created by concatenating data1, a hyphen (-), and data2.
+4. The final outStrQueue must be ordered as follows:
+• First, add all registration IDs where the series is 'M'. These must be in the same order they were generated.
+• Next, add all registration IDs where the series is 'C'. These must be in the reverse order of how they were generated.
+Assumptions:
+• The input inStrStack and inStrQueue will have the same number of elements.
+• You do not need to validate the assumptions.
+Example:
+• inStrStack (Top → Bottom): ["KE-18", "AP-23", "WB-56", "TN-01", "KA-87"]
+• inStrQueue (Front → Rear): ["C-2570", "M-8635", "M-1255", "C-4583", "C-1246"]
+• Expected outStrQueue (Front → Rear): ["AP-23-M-8635", "WB-56-M-1255", "KA-87-C-1246", "TN-01-C-4583", "KE-18-C-2570"]*/
+
+import java.util.*;
+
+class VehicleRegistration {
+    public static Queue<String> generateVehicleRegIds(Stack<String> inStrStack, Queue<String> inStrQueue) {
+
+        Queue<String> outStrQueue = new LinkedList<>();
+        Queue<String> mQueue = new LinkedList<>();
+        Stack<String> cStack = new Stack<>();
+
+        while (!inStrStack.isEmpty()) {
+            String data1 = inStrStack.pop();
+            String data2 = inStrQueue.poll();
+            String regId = data1 + "-" + data2;
+
+            if (data2.charAt(0) == 'M') {
+                mQueue.offer(regId);
+            } else if (data2.charAt(0) == 'C') {
+                cStack.push(regId);
+            }
+        }
+
+        while (!mQueue.isEmpty()) {
+            outStrQueue.offer(mQueue.poll());
+        }
+
+        while (!cStack.isEmpty()) {
+            outStrQueue.offer(cStack.pop());
+        }
+
+        return outStrQueue;
+    }
+
+    public static void main(String[] args) {
+        Stack<String> inStrStack = new Stack<>();
+       inStrStack.push("KA-87");
+inStrStack.push("TN-01");
+inStrStack.push("WB-56");
+inStrStack.push("AP-23");
+inStrStack.push("KE-18");
+
+
+        Queue<String> inStrQueue = new LinkedList<>();
+        inStrQueue.offer("C-2570");
+        inStrQueue.offer("M-8635");
+        inStrQueue.offer("M-1255");
+        inStrQueue.offer("C-4583");
+        inStrQueue.offer("C-1246");
+
+        Queue<String> result = generateVehicleRegIds(inStrStack, inStrQueue);
+        System.out.println(result);
+    }
+}
+
+
+***************----------------------------------************************************************-------------------------------------**************------
+
+Question 2:
+/*
+SAMPLE PROBLEM 2 
+Description:
+Given inStrQueue (String Queue) and inStrStack (String Stack) containing non-empty strings as its elements.
+Problem Statement:
+Write a java function that accepts both inStrQueue and inStrStack as input, and returns a non-empty outStrStack (String Stack) based on the logic below:
+• Process elements by pairing the front of inStrQueue (element1) with the top of inStrStack (element2).
+• For each pair, check if element1 is a palindrome.
+• If element1 is a palindrome: Concatenate element2, a hyphen "-", and the length of element1. Push the result onto outStrStack.
+• If element1 is not a palindrome: Create a new string using the characters from element2 at even indices (0, 2, 4, etc.). 
+Concatenate this new string, a hyphen "-", and the length of the new string. Push the result onto outStrStack.
+• After processing all pairs, return the outStrStack.
+Assumptions:
+• inStrQueue and inStrStack are of the same size.
+Example:
+• inStrQueue (Front -> Rear): {"pop", "radar", "alpha"}
+• inStrStack (Top -> Bottom): {"trust", "gratitude", "sympathy"}
+• Correct outStrStack (Top -> Bottom): {"smah-4", "gratitude-5", "trust-3"}*/
+
+import java.util.*;
+
+class Main {
+
+    public static Stack<String> processPairings(Queue<String> inStrQueue, Stack<String> inStrStack) {
+
+        Stack<String> outStrStack = new Stack<>();
+
+        while (!inStrQueue.isEmpty() && !inStrStack.isEmpty()) {
+
+            String element1 = inStrQueue.poll(); // front
+            String element2 = inStrStack.pop();  // top
+
+            if (isPalindrome(element1)) {
+                outStrStack.push(element2 + "-" + element1.length());
+            } else {
+                String newStr = "";
+                for (int i = 0; i < element2.length(); i += 2) {
+                    newStr += element2.charAt(i);
+                }
+                outStrStack.push(newStr + "-" + newStr.length());
+            }
+        }
+        return outStrStack;
+    }
+
+    public static boolean isPalindrome(String s) {
+        int l = 0, r = s.length() - 1;
+        while (l < r) {
+            if (s.charAt(l) != s.charAt(r)) return false;
+            l++;
+            r--;
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+
+       Queue<String> q = new LinkedList<>();
+        q.offer("pop");
+        q.offer("radar");
+        q.offer("alpha");
+
+        Stack<String> s = new Stack<>();
+        s.push("sympathy");
+        s.push("gratitude");
+        s.push("trust");
+
+         System.out.println(processPairings(q, s));
+    }
+}
+
+
+************************************&&&&&&___----------------------------------------------------------------*********************************************
+
+Question 3::
+/*
+Question: SAMPLE PROBLEM 3
+Description:
+Consider an inStrStack (String Stack) containing non-empty strings as elements. 
+Write a Java function that accepts inStrStack as an input parameter and returns a 
+non-empty outStrQueue (String Queue) based on the logic given below:
+• For each element of inStrStack (processed from Top to Bottom):
+• If the element contains vowel(s), add that element followed by "#" and the count of vowels present to outStrQueue.
+• Otherwise, if the element contains only digits (0-9), add the substring from its first character to 
+the character at its middle index (inclusive) to outStrQueue.
+• Otherwise, add the element in reverse order to outStrQueue.
+• Return outStrQueue.
+Note:
+• No need to validate the assumptions.
+• Perform case-insensitive comparison wherever applicable (e.g., for vowels).
+Example:
+• inStrStack (Top -> Bottom): {"Aa72ai93", "873393", "tvzst"}
+• outStrQueue (Front -> Rear): {"Aa72ai93#4", "873", "tszvt"}*/
+
+import java.util.*;
+public class Untitled{
+    public static Queue<String> pp(Stack<String> inStrStack){
+        Queue<String> outStrQueue = new LinkedList<>();
+        while(!inStrStack.isEmpty()){
+            String str = inStrStack.pop();
+            int vc = 0;
+            String lowerStr = str.toLowerCase();
+            for(int i = 0; i < lowerStr.length(); i++){
+                if(lowerStr.charAt(i) == 'a' || lowerStr.charAt(i) == 'e' || lowerStr.charAt(i) == 'i' || lowerStr.charAt(i) == 'o' || lowerStr.charAt(i) == 'u'){
+                    vc++;
+                }
+            }
+            if(vc > 0){
+                outStrQueue.add(str + "#" + vc);
+            }
+            else if(str.matches("\\d+")){
+                int mid = (str.length() - 1) / 2;
+                outStrQueue.add(str.substring(0, mid + 1));
+            }
+            else{
+                StringBuilder sb = new StringBuilder(str);
+                outStrQueue.add(sb.reverse().toString());
+            }
+        }
+        return outStrQueue;
+    }
+    
+    public static void main(String[] args){
+        Stack<String> inStrStack = new Stack<>();
+        inStrStack.push("tvzst");
+        inStrStack.push("873393");
+        inStrStack.push("Aa72ai93");
+        
+        Queue<String> result = pp(inStrStack);
+        System.out.println("Output Queue: " + result);
+    }
+}
+
+
+++++++++++++++++++++++++++++++++-------------------------------+++++++++++++%%%%%%%%%%%%%%%%%%%%%%%*************************************************888****
+
+Question 4::
+/*
+Question: SAMPLE PROBLEM 4
+Description:
+Write a Java program that accepts inIntStack (Integer Stack) and 
+inIntQueue (Integer Queue) as input parameters and returns an outIntStack (Integer Stack) which contains transformed 
+values based on the below logic.
+Logic:
+• For each pair of elements from inIntStack (Top → Bottom) and inIntQueue (Front → Rear):
+• Consider the element of inIntStack as data1 and the element of inIntQueue as data2.
+• Identify the maximum of data1 and data2.
+• Form a new integer by concatenating the string representation of the maximum value first, followed by the other value.
+• Push the resulting integer into outIntStack. The push operations should be done in order of processing, 
+such that the first formed value ends up at the bottom of the stack and the last formed value ends up at the top.
+• Return the final outIntStack.
+Example:
+• Input:
+• inIntStack (Top → Bottom): {15, 20, 9, 45, 5}
+• inIntQueue (Front → Rear): {20, 10, 33, 35, 40}
+• Output:
+• outIntStack (Bottom → Top): {2015, 2010, 339, 4535, 405}*/
+import java.util.*;
+public class Untitled4{
+    public static Stack<Integer> transform(Stack<Integer> inIntStack, Queue<Integer> inIntQueue){
+        Stack<Integer> outIntStack = new Stack<>();
+        while(!inIntStack.isEmpty() && !inIntQueue.isEmpty()){
+            int data1 = inIntStack.pop();
+            int data2 = inIntQueue.remove();
+            int max = Math.max(data1, data2);
+            String str = max + "" + Math.min(data1, data2);
+            outIntStack.push(Integer.parseInt(str));
+        }
+        return outIntStack;
+    }
+public static void main(String[] args) {
+        Stack<Integer> inIntStack = new Stack<>();
+        Queue<Integer> inIntQueue = new LinkedList<>();
+        
+        // Test with example from problem
+        inIntStack.push(5);
+        inIntStack.push(45);
+        inIntStack.push(9);
+        inIntStack.push(20);
+        inIntStack.push(15);
+        
+        inIntQueue.add(20);
+        inIntQueue.add(10);
+        inIntQueue.add(33);
+        inIntQueue.add(35);
+        inIntQueue.add(40);
+        
+        Stack<Integer> result = transform(inIntStack, inIntQueue);
+        
+        System.out.println("Output Stack (Bottom → Top): {" + result.toString().replace("[", "").replace("]", "") + "}");
+    }
+}
+
+*********************************************************************************************************************************************************
+
+Question 5::
+
+/*
+Question: SAMPLE PROBLEM 5
+Problem Statement:
+Write a Java program that accepts inStack (String Stack) and inQueue (String Queue) as input parameters and 
+returns an outQueue (String Queue) based on the following logic:
+• For each pair of elements from inStack (Top → Bottom) and inQueue (Front → Rear):
+• Let str1 be the element from the front of inQueue and str2 be the element from the top of inStack.
+• Parse str1 to get an integer value, N.
+• Form a new string by taking the first N characters of str2, followed by the total length of str2, separated by a ":".
+• Add this newly formed string to the outQueue.
+• Return outQueue.
+Assumptions:
+• inStack and inQueue are non-empty and of equal size.
+• All strings contain only alphabets and digits.
+Example:
+• inStack (bottom → top): {"teddy", "black", "laptop", "blue"}
+• inQueue (rear → front): {"4", "3", "5", "2"}
+• outQueue (front → rear): {"bl:4", "lapto:6", "bla:5", "tedd:5"}*/
+
+import java.util.*;
+public class Untitled5{
+    public static Queue<String>st(Stack<String>inStack, Queue<String>inQueue){
+        Queue<String>outQueue = new LinkedList<>();
+        while(!inQueue.isEmpty()){
+            String str1=inQueue.poll();
+            String str2=inStack.pop();
+            int N=Integer.parseInt(str1);
+            String res=str2.substring(0,N)+":"+str2.length();
+            outQueue.add(res);
+        }
+        return outQueue;
+    }
+public static void main(String[] args) {
+
+        Stack<String> inStack = new Stack<>();
+        Queue<String> inQueue = new LinkedList<>();
+
+        inStack.push("teddy");
+        inStack.push("black");
+        inStack.push("laptop");
+        inStack.push("blue");
+
+        inQueue.add("2");
+        inQueue.add("5");
+        inQueue.add("3");
+        inQueue.add("4");
+
+        Queue<String> result = st(inStack, inQueue);
+        System.out.println(result);
+    }
+}
+
+*******************************************************************************************************************************************************
+
+Question 6::
+
+/*
+Problem Statement: SAMPLE PROBLEM 6
+Write a Java program that accepts inStack (String Stack) and inQueue (String Queue) as input parameters and returns an outQueue (String Queue) based on the following logic:
+• Process pairs of elements by taking from the Top of inStack and the Front of inQueue.
+• For each pair:
+• Let data1 be the element from inStack and data2 be the element from inQueue.
+• Determine a count, N, from the first character of data2.
+• Create a new string, data, by taking the first N characters of data1.
+• Form a final string in the format: data:length of data1.
+• The final outQueue should contain these generated strings, but in the reverse order of their creation.
+Assumptions:
+• All strings contain only alphabets and digits.
+Example:
+• inStack (bottom → top): {"red", "green", "blue", "yellow"}
+• inQueue (rear → front): {"10", "20", "80", "40"}
+• outQueue (front → rear): {"r":3, "gr":5, "blu":4, "yell":6}
+*/
+import java.util.*;
+class Main{
+    public static Queue<String>st(Stack<String>inStack,Queue<String>inQueue){
+        Queue<String>outQueue=new LinkedList<>();
+        Stack<String>temp=new Stack<>();
+        
+while(!inStack.isEmpty() && !inQueue.isEmpty()){
+    String data1=inStack.pop();
+    String data2=inQueue.poll();
+    int N=Character.getNumericValue(data2.charAt(0));
+    String str=data1.substring(0,N);
+    String res=str+":"+data1.length();
+    temp.push(res);
+}
+while(!temp.isEmpty()){
+    outQueue.add(temp.pop());
+}
+return outQueue;
+ }
+public static void main(String[] args) {
+
+        Stack<String> inStack = new Stack<>();
+        Queue<String> inQueue = new LinkedList<>();
+
+        inStack.push("red");
+        inStack.push("green");
+        inStack.push("blue");
+        inStack.push("yellow");
+
+        inQueue.add("40");
+        inQueue.add("30");
+        inQueue.add("20");
+        inQueue.add("10");
+
+        System.out.println(st(inStack, inQueue));
+    }
+}
+
+
+***********************************************************************************************************************************************************\
+Question 8::
+/*Question: SAMPLE PROBLEM 8
+Description:
+Consider two input integer queues, inIntQueue1 and inIntQueue2, representing the scores of a player in two different innings of a series of cricket matches. 
+The scores at corresponding positions in the queues belong to the same match.
+Your task is to write a Java program that takes these two queues as input and returns an outStrStack (Stack of Strings) based on the following logic:
+Logic:
+For each pair of scores, processed from the front to the rear of both queues:
+1. Calculate the sum of the two scores from the current match.
+2. Determine the century count for that match. A century is defined as a score of 100 or more in a single innings. The century count for a match can be 0, 1, or 2.
+3. Form a string by concatenating the sum of the scores, followed by a hyphen (-), the character C, and finally the century count. 
+The format should be [Sum of Scores]-C[Century Count].
+4. Push this newly formed string onto the outStrStack.
+Assumptions:
+• All scores will be non-negative integers.
+• The input queues are non-empty and of equal size.
+Example:
+• inIntQueue1 (Front -> Rear): {80, 100, 76, 100}
+• inIntQueue2 (Front -> Rear): {20, 76, 130, 20}
+• outStrStack (Top -> Bottom): {"120-C1", "206-C2", "176-C1", "100-C0"}*/
+import java.util.*;
+class Main{
+    public static Stack<String>st(ArrayDeque<Integer>inIntQueue1,ArrayDeque<Integer>inIntQueue2){
+        Stack<String>outStrStack=new Stack<>();
+        while(!inIntQueue1.isEmpty()){
+            int score1=inIntQueue1.poll();
+            int score2=inIntQueue2.poll();
+            int sum=score1+score2;
+            int count=0;
+            if(score1>=100){
+                count++;
+            }
+            if(score2>=100){
+                count++;
+            }
+            String res=sum+"-"+"C"+count;
+            outStrStack.push(res);
+            
+        }
+        return outStrStack;
+    }
+    public static void main(String[] args){
+        ArrayDeque<Integer> inIntQueue1 = new ArrayDeque<>();
+        ArrayDeque<Integer> inIntQueue2 = new ArrayDeque<>();
+        inIntQueue1.add(80);
+        inIntQueue1.add(100);
+        inIntQueue1.add(76);
+        inIntQueue1.add(100);
+
+        inIntQueue2.add(20);
+        inIntQueue2.add(76);
+        inIntQueue2.add(130);
+        inIntQueue2.add(20);
+
+       Stack<String> result = st(inIntQueue1, inIntQueue2);
+
+        while (!result.isEmpty()) {
+            System.out.println(result.pop());
+        }
+    }
+}
+
+************************************************************************************************************************************************************
+Question 9::
+
+import java.util.*;
+
+/*Question SAMPLE PROBLEM 9
+Description:
+Write a Java program that accepts an inStrStack (String Stack) and an inStrQueue (String Queue) as input and returns an outStrQueue (String Queue).
+Logic:
+1. Consider the elements from inStrStack (Top to Bottom) as studentIds and the elements from inStrQueue (Front to Rear) as statusCodes. 
+The elements at corresponding positions form a pair.
+2. The first character of the statusCode indicates the application's Decision Category ('A' for Accepted, 'R' for Rejected, 'P' for Pending).
+3. A Processed Admission Record is formed by concatenating the studentId, a hyphen (-), and the statusCode.
+4. Obtain the outStrQueue by arranging these records based on their Decision Category in the following order:
+• Records with a 'P' (Pending) category appear first, in their original order of occurrence.
+• Records with an 'A' (Accepted) category appear next, in their original order of occurrence.
+• Records with an 'R' (Rejected) category appear last, in the reverse order of their original occurrence.
+5. Return the final outStrQueue.
+Assumptions:
+• inStrStack and inStrQueue will not be empty and will be of the same size.
+• The Decision Category will be one of 'A', 'P', or 'R'.
+• Elements contain only hyphens, uppercase letters, and digits.
+Example:
+• inStrStack (Top -> Bottom): {"S-105", "S-104", "S-103", "S-102", "S-101"}
+• inStrQueue (Front -> Rear): {"R-901", "A-302", "P-500", "A-301", "R-902"}
+• outStrQueue (Front -> Rear): {"S-103-P-500", "S-104-A-302", "S-102-A-301", "S-101-R-902", "S-105-R-901"}
+*/
+class Abhi{
+    public static Queue<String>q1(Stack<String> inStrStack,Queue<String> inStrQueue){  
+        Queue<String> outStrQueue=new LinkedList<>();
+        Queue<String>pen=new LinkedList<>();
+        Queue<String>acc=new LinkedList<>();
+        Stack<String>rej=new Stack<>();
+        while(!inStrStack.isEmpty()&&!inStrQueue.isEmpty()){
+            String sid=inStrStack.pop();
+            String sc=inStrQueue.poll();
+            char cat=sc.charAt(0);
+            String record=sid+"-"+sc;
+            if(cat=='P'){
+                pen.add(record);
+            }
+            else if(cat=='A'){
+                acc.add(record);
+            }
+            else{
+                rej.push(record);
+            }
+    }
+    while(!pen.isEmpty()){
+        outStrQueue.add(pen.poll());
+    }
+    while(!acc.isEmpty()){
+        outStrQueue.add(acc.poll());
+    }
+    while(!rej.isEmpty()){
+        outStrQueue.add(rej.pop());
+    }
+    return outStrQueue;
+    }
+    
+    public static void main(String[] args) {
+        Stack<String> inStrStack = new Stack<>();
+        Queue<String> inStrQueue = new LinkedList<>();
+        
+        // Example from the problem
+        inStrStack.push("S-101");
+        inStrStack.push("S-102");
+        inStrStack.push("S-103");
+        inStrStack.push("S-104");
+        inStrStack.push("S-105");
+        
+        inStrQueue.add("R-901");
+        inStrQueue.add("A-302");
+        inStrQueue.add("P-500");
+        inStrQueue.add("A-301");
+        inStrQueue.add("R-902");
+        
+        Queue<String> result = q1(inStrStack, inStrQueue);
+        
+        System.out.println("Output Queue: " + result);
+    }
+}
+
+
+***********************************************************************************************************************************************************
+
+Question 10::
+/*Question: SAMPLE PROBLEM 10
+Problem Statement:
+Write a Java function that accepts a non-empty inStack (String Stack) containing scanned product codes and 
+a non-empty arrList (ArrayList<String>) containing a master inventory list. The function should return a non-empty outQueue (String Queue) based on the logic below.
+Logic:
+1. Process the inStack by taking elements from the top in pairs. For each pair:
+• Consider the top element as code1 and the next element as code2.
+• Concatenate code1 and code2 to form a combinedCode.
+• Check if any element in the master arrList contains the combinedCode as a substring.
+• If a match is found, add the combinedCode directly to the outQueue.
+• Otherwise (if no match is found), add code1 to a temporary data structure that preserves insertion order.
+2. Once all pairs from inStack have been processed, add the content of the temporary data structure to the outQueue, maintaining the original order of insertion.
+3. Return the outQueue.
+Assumptions:
+• The inStack will have an even number of elements.
+• You do not need to validate the assumptions.
+Example:
+• inStack (Top → Bottom): {"A1", "B2", "C3", "D4", "E5", "F6", "A6", "F6"}
+• arrList: {"X-A1B2-Y", "Z-C4D4-", "Q-E4D4-W", "Z-E5F6-P"}
+• outQueue (Front → Rear): {"A1B2", "E5F6", "C3", "A6"}*/
+
+import java.util.*;
+class Main{
+   public static Queue<String>q1(Stack<String> inStack,ArrayList<String> arrList){
+    Queue<String>outQueue=new LinkedList<>();
+    Queue<String>tempStack=new LinkedList<>();
+    while(!inStack.isEmpty()){
+        String code1=inStack.pop();
+        String code2=inStack.pop();
+        String combinedcode=code1+code2;
+        boolean found=false;
+        for(String str:arrList){
+            if(str.contains(combinedcode)){
+                outQueue.add(combinedcode);
+                found=true;
+                break;
+            }
+        }
+        if(!found){
+            tempStack.add(code1);
+        }
+    }
+    while(!tempStack.isEmpty()){
+        outQueue.add(tempStack.poll());
+    }
+    
+    return outQueue;
+    }
+    
+    public static void main(String[] args) {
+        Stack<String> inStack = new Stack<>();
+        ArrayList<String> arrList = new ArrayList<>();
+        
+        // Example from the problem
+        inStack.push("F6");
+        inStack.push("A6");
+        inStack.push("F6");
+        inStack.push("E5");
+        inStack.push("D4");
+        inStack.push("C3");
+        inStack.push("B2");
+        inStack.push("A1");
+        
+        arrList.add("X-A1B2-Y");
+        arrList.add("Z-C4D4-");
+        arrList.add("Q-E4D4-W");
+        arrList.add("Z-E5F6-P");
+        
+        Queue<String> result = q1(inStack, arrList);
+        
+        System.out.println("Output Queue: " + result);
+    }
+}
